@@ -16,6 +16,7 @@ import {
 } from '../domain/skillSwapEngine'
 import { LedgerEntryType, SkillSwapState } from '../domain/types'
 import { formatShortTimestamp } from '../utils/formatters'
+import { AnimatedNumber } from './AnimatedNumber'
 
 interface WalletViewProps {
   state: SkillSwapState
@@ -32,7 +33,6 @@ export function WalletView({ state }: WalletViewProps) {
     [state, activeMember.id]
   )
 
-  // Compute running balance chronologically (oldest -> newest) so each ledger row shows exact post-tx balance
   const entriesWithRunningBalance = useMemo(() => {
     const chronological = allEntries.slice().reverse()
     let running = recon.startingCredits
@@ -66,52 +66,70 @@ export function WalletView({ state }: WalletViewProps) {
     <div className="space-y-6">
       {/* Wallet Top Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="surface-card rounded-2xl p-5">
+        <div
+          style={{ animationDelay: '0ms' }}
+          className="animate-rise-in surface-card surface-card-interactive rounded-2xl p-5"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               Available Balance
             </span>
             <Coins className="h-4 w-4 text-[var(--accent-primary)]" />
           </div>
-          <div className="font-mono-num mt-2 text-3xl font-bold text-[var(--text-primary)]">
-            {recon.balance} <span className="text-sm font-medium">credits</span>
+          <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
+            <AnimatedNumber value={recon.balance} />{' '}
+            <span className="text-sm font-medium text-[var(--text-secondary)]">
+              credits
+            </span>
           </div>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Base {recon.startingCredits} + Ledger ({recon.ledgerSum >= 0 ? `+${recon.ledgerSum}` : recon.ledgerSum})
+          <p className="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
+            Base {recon.startingCredits} + Ledger (
+            {recon.ledgerSum >= 0 ? `+${recon.ledgerSum}` : recon.ledgerSum})
           </p>
         </div>
 
-        <div className="surface-card rounded-2xl p-5">
+        <div
+          style={{ animationDelay: '60ms' }}
+          className="animate-rise-in surface-card surface-card-interactive rounded-2xl p-5"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               Locked in Escrow
             </span>
             <Lock className="h-4 w-4 text-[var(--amber-warn)]" />
           </div>
-          <div className="font-mono-num mt-2 text-3xl font-bold text-[var(--amber-warn)]">
-            {recon.escrowHeld} <span className="text-sm font-medium">credits</span>
+          <div className="mt-2 text-3xl font-bold text-[var(--amber-warn)]">
+            <AnimatedNumber value={recon.escrowHeld} />{' '}
+            <span className="text-sm font-medium">credits</span>
           </div>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Held on active Booked sessions until completion
           </p>
         </div>
 
-        <div className="surface-card rounded-2xl p-5">
+        <div
+          style={{ animationDelay: '120ms' }}
+          className="animate-rise-in surface-card surface-card-interactive rounded-2xl p-5"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               Earned Teaching
             </span>
             <ArrowDownLeft className="h-4 w-4 text-[var(--emerald-ok)]" />
           </div>
-          <div className="font-mono-num mt-2 text-3xl font-bold text-[var(--emerald-ok)]">
-            +{recon.totalEarned} <span className="text-sm font-medium">credits</span>
+          <div className="mt-2 text-3xl font-bold text-[var(--emerald-ok)]">
+            <AnimatedNumber value={recon.totalEarned} prefix="+" />{' '}
+            <span className="text-sm font-medium">credits</span>
           </div>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Credited only after mentor completes session
           </p>
         </div>
 
-        <div className="surface-card rounded-2xl p-5">
+        <div
+          style={{ animationDelay: '180ms' }}
+          className="animate-rise-in surface-card surface-card-interactive rounded-2xl p-5"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               Spent / Refunded
@@ -131,21 +149,24 @@ export function WalletView({ state }: WalletViewProps) {
       </div>
 
       {/* Mathematical Reconciliation Audit Banner */}
-      <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-3.5">
+      <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--emerald-soft)] text-[var(--emerald-ok)]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--emerald-soft)] text-[var(--emerald-ok)]">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
             <div className="flex items-center gap-2 text-sm font-bold">
               <span>Live Ledger Integrity Check</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--emerald-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--emerald-ok)]">
+              <span className="badge-shimmer inline-flex items-center gap-1.5 rounded-full bg-[var(--emerald-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--emerald-ok)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--emerald-ok)] animate-pulse" />
                 <CheckCircle2 className="h-3 w-3" />
                 {recon.isReconciled ? '100% Reconciled' : 'Error'}
               </span>
             </div>
             <p className="font-mono-num text-xs text-[var(--text-secondary)]">
-              {recon.startingCredits} (starting) + ({recon.ledgerSum >= 0 ? `+${recon.ledgerSum}` : recon.ledgerSum} ledger sum) = {recon.balance} credits
+              {recon.startingCredits} (starting) + (
+              {recon.ledgerSum >= 0 ? `+${recon.ledgerSum}` : recon.ledgerSum}{' '}
+              ledger sum) = {recon.balance} credits
             </p>
           </div>
         </div>
@@ -153,7 +174,7 @@ export function WalletView({ state }: WalletViewProps) {
         <button
           type="button"
           onClick={handleExportCsv}
-          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--text-primary)] transition hover:bg-[var(--bg-muted)] cursor-pointer"
+          className="btn-shimmer inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-4 py-2 text-xs font-bold text-[var(--text-primary)] transition hover:-translate-y-0.5 hover:shadow-sm cursor-pointer"
         >
           <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
           Export Ledger CSV
@@ -180,7 +201,7 @@ export function WalletView({ state }: WalletViewProps) {
                 onClick={() => setTypeFilter(t)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition cursor-pointer ${
                   typeFilter === t
-                    ? 'text-white'
+                    ? 'text-white shadow-xs'
                     : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
                 style={
@@ -220,12 +241,13 @@ export function WalletView({ state }: WalletViewProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)]">
-                {visibleEntries.map((entry) => {
+                {visibleEntries.map((entry, idx) => {
                   const isPositive = entry.amount >= 0
                   return (
                     <tr
                       key={entry.id}
-                      className="transition hover:bg-[var(--bg-muted)]/40"
+                      style={{ animationDelay: `${Math.min(idx * 25, 250)}ms` }}
+                      className="animate-rise-in transition-colors hover:bg-[var(--bg-muted)]/55"
                     >
                       <td className="whitespace-nowrap px-5 py-3.5 text-xs text-[var(--text-secondary)]">
                         <span className="font-mono-num">

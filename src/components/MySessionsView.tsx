@@ -83,7 +83,7 @@ export function MySessionsView({
                   onClick={() => setStatusFilter(status)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                     statusFilter === status
-                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                      ? 'bg-[var(--bg-surface-solid)] text-[var(--text-primary)] shadow-xs'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -97,9 +97,9 @@ export function MySessionsView({
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                 viewMode === 'list'
-                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                  ? 'bg-[var(--bg-surface-solid)] text-[var(--text-primary)] shadow-xs'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
@@ -109,9 +109,9 @@ export function MySessionsView({
             <button
               type="button"
               onClick={() => setViewMode('calendar')}
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                 viewMode === 'calendar'
-                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                  ? 'bg-[var(--bg-surface-solid)] text-[var(--text-primary)] shadow-xs'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
@@ -122,14 +122,14 @@ export function MySessionsView({
         </div>
       </div>
 
-      {/* Cancel Confirmation Modal (Explicit 2-hour rule preview) */}
+      {/* Cancel Confirmation Modal */}
       {confirmCancelBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
         >
-          <div className="surface-card w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
+          <div className="animate-modal-in surface-card w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
             <h3 className="font-editorial text-xl font-semibold">
               Cancel Session {confirmCancelBooking.id}?
             </h3>
@@ -161,8 +161,10 @@ export function MySessionsView({
                         : '< 2 hours before start → 50% Refund (rounded down)'}
                     </div>
                     <div className="font-mono-num mt-1 text-xs">
-                      Session cost: {confirmCancelBooking.creditCost} cr → You receive{' '}
-                      <strong>+{preview.refundAmount} credit(s)</strong>, and the slot reopens.
+                      Session cost: {confirmCancelBooking.creditCost} cr → You
+                      receive{' '}
+                      <strong>+{preview.refundAmount} credit(s)</strong>, and
+                      the slot reopens.
                     </div>
                   </div>
                 </>
@@ -172,7 +174,7 @@ export function MySessionsView({
               <button
                 type="button"
                 onClick={() => setConfirmCancelBooking(null)}
-                className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-bold text-[var(--text-secondary)] cursor-pointer"
+                className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 Keep Booking
               </button>
@@ -182,7 +184,7 @@ export function MySessionsView({
                   onCancelBooking(confirmCancelBooking.id)
                   setConfirmCancelBooking(null)
                 }}
-                className="rounded-xl bg-[var(--crimson-err)] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                className="btn-shimmer rounded-xl bg-[var(--crimson-err)] px-4 py-2 text-xs font-bold text-white cursor-pointer"
               >
                 Confirm Cancellation
               </button>
@@ -194,7 +196,7 @@ export function MySessionsView({
       {viewMode === 'calendar' ? (
         <CalendarGrid state={state} bookings={allBookings} role="learner" />
       ) : filteredBookings.length === 0 ? (
-        <div className="surface-card rounded-2xl p-10 text-center">
+        <div className="animate-rise-in surface-card rounded-2xl p-10 text-center">
           <p className="font-editorial text-xl font-semibold">
             {allBookings.length === 0
               ? 'No booked sessions yet'
@@ -207,7 +209,7 @@ export function MySessionsView({
             <button
               type="button"
               onClick={onGoToMarketplace}
-              className="mt-4 rounded-xl px-4 py-2 text-sm font-bold text-white cursor-pointer"
+              className="btn-shimmer mt-4 rounded-xl px-4 py-2 text-sm font-bold text-white cursor-pointer"
               style={{ backgroundColor: 'var(--accent-primary)' }}
             >
               Explore Marketplace →
@@ -216,7 +218,7 @@ export function MySessionsView({
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredBookings.map((booking) => {
+          {filteredBookings.map((booking, idx) => {
             const offer = getOfferById(state, booking.offerId)
             const mentor = getMemberById(state, booking.mentorId)
             const preview = previewCancellationRefund(booking, now)
@@ -225,7 +227,8 @@ export function MySessionsView({
             return (
               <article
                 key={booking.id}
-                className="surface-card rounded-2xl p-4 sm:p-5"
+                style={{ animationDelay: `${Math.min(idx * 45, 270)}ms` }}
+                className="animate-rise-in surface-card surface-card-interactive rounded-2xl p-4 sm:p-5"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div className="space-y-1.5">
@@ -242,6 +245,9 @@ export function MySessionsView({
                               : 'bg-[var(--crimson-soft)] text-[var(--crimson-err)]'
                         }`}
                       >
+                        {booking.status === 'Booked' && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--amber-warn)] animate-pulse" />
+                        )}
                         {booking.status === 'Completed' && (
                           <CheckCircle2 className="h-3 w-3" />
                         )}
@@ -287,7 +293,7 @@ export function MySessionsView({
                         <button
                           type="button"
                           onClick={() => setConfirmCancelBooking(booking)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--crimson-err)]/40 bg-[var(--crimson-soft)] px-3.5 py-2 text-xs font-bold text-[var(--crimson-err)] transition hover:opacity-90 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--crimson-err)]/40 bg-[var(--crimson-soft)] px-3.5 py-2 text-xs font-bold text-[var(--crimson-err)] transition hover:-translate-y-0.5 hover:shadow-xs cursor-pointer"
                         >
                           <Ban className="h-3.5 w-3.5" />
                           Cancel Session
@@ -308,7 +314,6 @@ export function MySessionsView({
 
                     {booking.status === 'Completed' && (
                       <div className="flex flex-wrap items-center gap-2">
-                        {/* Explicit button allowing evaluator to verify Completed sessions cannot be cancelled */}
                         <button
                           type="button"
                           onClick={() => onCancelBooking(booking.id)}
@@ -347,7 +352,7 @@ export function MySessionsView({
                                       [booking.id]: star,
                                     }))
                                   }
-                                  className="p-0.5 cursor-pointer"
+                                  className="p-0.5 transition-transform hover:scale-125 cursor-pointer"
                                 >
                                   <Star
                                     className={`h-4 w-4 ${
@@ -369,7 +374,7 @@ export function MySessionsView({
                                 }))
                               }
                               placeholder="Optional note..."
-                              className="w-28 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs focus:outline-none"
+                              className="w-28 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2 py-1 text-xs focus:outline-none"
                             />
                             <button
                               type="button"
@@ -380,7 +385,7 @@ export function MySessionsView({
                                   reviewDrafts[booking.id] ?? ''
                                 )
                               }
-                              className="rounded-lg bg-[var(--emerald-ok)] px-2.5 py-1 text-xs font-bold text-white cursor-pointer"
+                              className="btn-shimmer rounded-lg bg-[var(--emerald-ok)] px-2.5 py-1 text-xs font-bold text-white cursor-pointer"
                             >
                               Submit Rating
                             </button>

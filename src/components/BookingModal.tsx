@@ -86,14 +86,14 @@ export function BookingModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
-      <div className="surface-card relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl shadow-2xl">
+      <div className="animate-modal-in surface-card relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-4">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-solid)]/95 px-6 py-4 backdrop-blur-md">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
               <span className="rounded-full bg-[var(--bg-muted)] px-2.5 py-0.5 text-[var(--text-secondary)]">
@@ -118,7 +118,11 @@ export function BookingModal({
               {offer.title}
             </h2>
             <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-              Mentor: <strong className="text-[var(--text-primary)]">{mentor?.name}</strong> ·{' '}
+              Mentor:{' '}
+              <strong className="text-[var(--text-primary)]">
+                {mentor?.name}
+              </strong>{' '}
+              ·{' '}
               {rating.average !== null ? (
                 <span className="inline-flex items-center gap-1">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
@@ -136,7 +140,7 @@ export function BookingModal({
             type="button"
             onClick={onClose}
             aria-label="Close booking dialog"
-            className="rounded-xl p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="rounded-xl p-1.5 text-[var(--text-secondary)] transition hover:rotate-90 hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -164,7 +168,7 @@ export function BookingModal({
                   No time slots configured for this offer yet.
                 </div>
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {slots.map((slot) => {
                     const isTaken = slot.bookedByBookingId !== null
                     const isPast = slot.startTime <= now
@@ -184,10 +188,10 @@ export function BookingModal({
                           setSelectedSlotId(slot.id)
                           setFeedback(null)
                         }}
-                        className={`w-full rounded-xl border p-3 text-left transition cursor-pointer ${
+                        className={`w-full rounded-xl border p-3 text-left transition-all duration-200 cursor-pointer ${
                           isSelected
-                            ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]/50 ring-1 ring-[var(--accent-primary)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
+                            ? 'scale-[1.01] border-[var(--accent-primary)] bg-[var(--accent-soft)]/55 ring-2 ring-[var(--accent-primary)]/35 shadow-sm'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] hover:-translate-y-0.5 hover:border-[var(--border-strong)]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -207,7 +211,8 @@ export function BookingModal({
                               Past
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--emerald-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--emerald-ok)]">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--emerald-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--emerald-ok)]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--emerald-ok)] animate-pulse" />
                               Available
                             </span>
                           )}
@@ -240,7 +245,7 @@ export function BookingModal({
                 </div>
                 {validation && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition-colors ${
                       validation.valid
                         ? 'bg-[var(--emerald-soft)] text-[var(--emerald-ok)]'
                         : 'bg-[var(--crimson-soft)] text-[var(--crimson-err)]'
@@ -254,11 +259,14 @@ export function BookingModal({
               {validation && validation.checks.length > 0 ? (
                 <ul className="mt-3 space-y-2.5">
                   {validation.checks.map((check) => (
-                    <li key={check.code} className="flex items-start gap-2.5 text-xs">
+                    <li
+                      key={check.code}
+                      className="flex items-start gap-2.5 text-xs transition-opacity"
+                    >
                       {check.passed ? (
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--emerald-ok)]" />
                       ) : (
-                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--crimson-err)]" />
+                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--crimson-err)] animate-pulse" />
                       )}
                       <div>
                         <div className="font-semibold text-[var(--text-primary)]">
@@ -288,7 +296,7 @@ export function BookingModal({
             {feedback && (
               <div
                 role="alert"
-                className={`rounded-2xl border p-4 text-sm ${
+                className={`animate-toast-in rounded-2xl border p-4 text-sm ${
                   feedback.ok
                     ? 'border-[var(--emerald-ok)]/40 bg-[var(--emerald-soft)] text-[var(--emerald-ok)]'
                     : 'border-[var(--crimson-err)]/40 bg-[var(--crimson-soft)] text-[var(--crimson-err)]'
@@ -304,7 +312,7 @@ export function BookingModal({
                     <p className="font-semibold">{feedback.message}</p>
                     {feedback.ok && feedback.bookingId && (
                       <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <span className="font-mono-num rounded-lg bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold text-[var(--text-primary)]">
+                        <span className="font-mono-num rounded-lg bg-[var(--bg-surface-solid)] px-2.5 py-1 text-xs font-bold text-[var(--text-primary)]">
                           Booking ID: {feedback.bookingId}
                         </span>
                         <button
@@ -313,7 +321,7 @@ export function BookingModal({
                             onClose()
                             onGoToSessions()
                           }}
-                          className="rounded-lg bg-[var(--emerald-ok)] px-3 py-1 text-xs font-bold text-white hover:opacity-90 cursor-pointer"
+                          className="btn-shimmer rounded-lg bg-[var(--emerald-ok)] px-3 py-1 text-xs font-bold text-white hover:opacity-90 cursor-pointer"
                         >
                           View in My Sessions →
                         </button>
@@ -324,14 +332,15 @@ export function BookingModal({
               </div>
             )}
 
-            {/* Policy Note + Action */}
             <div className="rounded-xl border border-[var(--border-subtle)] p-3 text-xs text-[var(--text-secondary)]">
               <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
                 <AlertTriangle className="h-3.5 w-3.5 text-[var(--amber-warn)]" />
                 Fair Cancellation Rule
               </div>
               <p className="mt-1">
-                Cancel ≥2 hours before start for a <strong>100% refund</strong>; cancel &lt;2 hours before for a <strong>50% refund (rounded down)</strong>.
+                Cancel ≥2 hours before start for a <strong>100% refund</strong>;
+                cancel &lt;2 hours before for a{' '}
+                <strong>50% refund (rounded down)</strong>.
               </p>
             </div>
 
@@ -339,7 +348,7 @@ export function BookingModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-[var(--border-subtle)] px-4 py-2.5 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="rounded-xl border border-[var(--border-subtle)] px-4 py-2.5 text-sm font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] cursor-pointer"
               >
                 Close
               </button>
@@ -347,7 +356,7 @@ export function BookingModal({
                 type="button"
                 onClick={handleConfirm}
                 disabled={!selectedSlotId}
-                className="rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95 disabled:opacity-50 cursor-pointer"
+                className="btn-shimmer rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50 cursor-pointer"
                 style={{
                   backgroundColor:
                     validation && !validation.valid

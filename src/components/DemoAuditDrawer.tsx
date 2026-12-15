@@ -111,47 +111,58 @@ export function DemoAuditDrawer({
   ]
 
   const doneCount = items.filter((item) => audit[item.key]).length
+  const pct = Math.round((doneCount / items.length) * 100)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Live Evaluation Audit Checklist"
     >
-      <div className="surface-card flex h-full w-full max-w-md flex-col shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
-              <h2 className="font-editorial text-xl font-semibold">
-                Live Evaluation Audit
-              </h2>
+      <div className="animate-drawer-in surface-card flex h-full w-full max-w-md flex-col shadow-2xl">
+        <div className="border-b border-[var(--border-subtle)] px-5 py-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
+                <h2 className="font-editorial text-xl font-semibold">
+                  Live Evaluation Audit
+                </h2>
+              </div>
+              <p className="font-mono-num text-xs text-[var(--text-secondary)]">
+                {doneCount} / {items.length} checkpoints verified ({pct}%)
+              </p>
             </div>
-            <p className="font-mono-num text-xs text-[var(--text-secondary)]">
-              {doneCount} / {items.length} checkpoints verified in this session
-            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close audit checklist"
+              className="rounded-xl p-1.5 text-[var(--text-secondary)] transition hover:rotate-90 hover:bg-[var(--bg-muted)] cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close audit checklist"
-            className="rounded-xl p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          {/* Smooth progress bar */}
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]">
+            <div
+              className="h-full rounded-full bg-[var(--emerald-ok)] transition-all duration-500 ease-out"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
-          {items.map((item) => {
+          {items.map((item, idx) => {
             const passed = audit[item.key]
             return (
               <div
                 key={item.key}
-                className={`rounded-xl border p-3 transition ${
+                style={{ animationDelay: `${Math.min(idx * 25, 250)}ms` }}
+                className={`animate-rise-in rounded-xl border p-3 transition ${
                   passed
                     ? 'border-[var(--emerald-ok)]/40 bg-[var(--emerald-soft)]/60'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-muted)]/50'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-muted)]/50 hover:border-[var(--border-strong)]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -176,7 +187,7 @@ export function DemoAuditDrawer({
                       onJumpToScenario(item.memberId, item.tab)
                       onClose()
                     }}
-                    className="shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-bold text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
+                    className="shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-primary)] transition hover:-translate-y-0.5 hover:border-[var(--accent-primary)] cursor-pointer"
                   >
                     Go →
                   </button>

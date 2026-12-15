@@ -40,7 +40,28 @@ export function App() {
   const auditDoneCount = auditValues.filter(Boolean).length
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="bg-grid-pattern relative min-h-screen flex flex-col overflow-x-clip">
+      {/* Ambient Moving Gradient Aura Orbs */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      >
+        <div
+          className="animate-orb-slow absolute -top-32 -left-24 h-[28rem] w-[28rem] rounded-full blur-3xl opacity-55"
+          style={{
+            background:
+              'radial-gradient(circle, var(--glow-accent) 0%, transparent 70%)',
+          }}
+        />
+        <div
+          className="animate-orb-reverse absolute top-1/3 -right-32 h-[32rem] w-[32rem] rounded-full blur-3xl opacity-50"
+          style={{
+            background:
+              'radial-gradient(circle, var(--glow-emerald) 0%, transparent 70%)',
+          }}
+        />
+      </div>
+
       <Header
         state={state}
         activeTab={activeTab}
@@ -55,15 +76,18 @@ export function App() {
         now={now}
       />
 
-      {/* Global Toast Notification */}
+      {/* Global Animated Toast Notification */}
       {toast && (
-        <div className="pointer-events-none fixed bottom-4 right-4 z-50 max-w-md px-4 sm:px-0">
+        <div
+          key={toast.id}
+          className="animate-toast-in pointer-events-none fixed bottom-5 right-5 z-50 max-w-md px-4 sm:px-0"
+        >
           <div
             role="status"
-            className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm shadow-xl backdrop-blur-md ${
+            className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border px-4 py-3.5 text-sm shadow-2xl backdrop-blur-xl ${
               toast.ok
-                ? 'border-[var(--emerald-ok)]/40 bg-[var(--bg-surface)] text-[var(--text-primary)]'
-                : 'border-[var(--crimson-err)]/50 bg-[var(--crimson-soft)] text-[var(--crimson-err)]'
+                ? 'border-[var(--emerald-ok)]/45 bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                : 'border-[var(--crimson-err)]/55 bg-[var(--crimson-soft)] text-[var(--crimson-err)]'
             }`}
           >
             {toast.ok ? (
@@ -87,45 +111,50 @@ export function App() {
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <LandingSummaryStrip state={state} onQuickNavigate={setActiveTab} />
 
-        {activeTab === 'marketplace' && (
-          <MarketplaceView
-            state={state}
-            now={now}
-            onSelectOffer={(offer) => setSelectedOfferId(offer.id)}
-          />
-        )}
+        <div key={activeTab} className="animate-rise-in">
+          {activeTab === 'marketplace' && (
+            <MarketplaceView
+              state={state}
+              now={now}
+              onSelectOffer={(offer) => setSelectedOfferId(offer.id)}
+            />
+          )}
 
-        {activeTab === 'wallet' && <WalletView state={state} />}
+          {activeTab === 'wallet' && <WalletView state={state} />}
 
-        {activeTab === 'sessions' && (
-          <MySessionsView
-            state={state}
-            now={now}
-            onCancelBooking={handleCancelBooking}
-            onRateSession={handleRateSession}
-            onGoToMarketplace={() => setActiveTab('marketplace')}
-          />
-        )}
+          {activeTab === 'sessions' && (
+            <MySessionsView
+              state={state}
+              now={now}
+              onCancelBooking={handleCancelBooking}
+              onRateSession={handleRateSession}
+              onGoToMarketplace={() => setActiveTab('marketplace')}
+            />
+          )}
 
-        {activeTab === 'mentor' && (
-          <MentorDeskView
-            state={state}
-            now={now}
-            onCreateOffer={handleCreateOffer}
-            onCompleteSession={handleCompleteSession}
-          />
-        )}
+          {activeTab === 'mentor' && (
+            <MentorDeskView
+              state={state}
+              now={now}
+              onCreateOffer={handleCreateOffer}
+              onCompleteSession={handleCompleteSession}
+            />
+          )}
+        </div>
       </main>
 
-      <footer className="border-t border-[var(--border-subtle)] py-4 text-center text-xs text-[var(--text-secondary)]">
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 py-4 text-center text-xs text-[var(--text-secondary)] backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
           <span>
             <strong className="text-[var(--text-primary)]">SkillSwap</strong> ·
             Peer Skill Exchange &amp; Time-Credit Platform
           </span>
           <span className="font-mono-num">
-            Roll No: <strong className="text-[var(--text-primary)]">{state.rollNumber}</strong> ·
-            LocalStorage Persistent · Ledger Verified
+            Roll No:{' '}
+            <strong className="text-[var(--text-primary)]">
+              {state.rollNumber}
+            </strong>{' '}
+            · LocalStorage Persistent · Ledger Verified
           </span>
         </div>
       </footer>

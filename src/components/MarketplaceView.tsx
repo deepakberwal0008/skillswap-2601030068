@@ -35,6 +35,15 @@ interface MarketplaceViewProps {
   onSelectOffer: (offer: SkillOffer) => void
 }
 
+const CATEGORY_ACCENT: Record<SkillCategory, string> = {
+  Programming: 'from-orange-500 to-amber-500',
+  Design: 'from-rose-500 to-orange-400',
+  Music: 'from-violet-500 to-fuchsia-500',
+  Languages: 'from-emerald-500 to-teal-500',
+  Academics: 'from-sky-500 to-cyan-500',
+  'Career & Tools': 'from-amber-500 to-yellow-500',
+}
+
 export function MarketplaceView({
   state,
   now,
@@ -75,14 +84,14 @@ export function MarketplaceView({
 
   return (
     <div className="space-y-6">
-      {/* Personalized Recommendations Strip (Optional Enhancement #1) */}
+      {/* Personalized Recommendations Strip */}
       <section
         aria-label="Recommended offers"
         className="surface-card rounded-2xl p-4 sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
+            <Sparkles className="h-4 w-4 text-[var(--accent-primary)] animate-pulse" />
             <h2 className="text-sm font-bold tracking-tight">
               Recommended for You
             </h2>
@@ -101,7 +110,7 @@ export function MarketplaceView({
 
         {recommendations.offers.length > 0 && (
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            {recommendations.offers.map((offer) => {
+            {recommendations.offers.map((offer, idx) => {
               const mentor = getMemberById(state, offer.mentorId)
               const openSlots = getOpenSlotsForOffer(state, offer.id, now).length
               const rating = getOfferRatingSummary(state, offer.id)
@@ -110,7 +119,8 @@ export function MarketplaceView({
                   key={offer.id}
                   type="button"
                   onClick={() => onSelectOffer(offer)}
-                  className="surface-muted flex flex-col justify-between rounded-xl p-3.5 text-left transition hover:border-[var(--accent-primary)] cursor-pointer"
+                  style={{ animationDelay: `${idx * 60}ms` }}
+                  className="animate-rise-in surface-muted group flex flex-col justify-between rounded-xl p-3.5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent-primary)] hover:shadow-md cursor-pointer"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--text-secondary)]">
@@ -119,7 +129,7 @@ export function MarketplaceView({
                         {offer.creditCost} cr
                       </span>
                     </div>
-                    <div className="mt-1 font-semibold text-sm text-[var(--text-primary)] line-clamp-1">
+                    <div className="mt-1 font-semibold text-sm text-[var(--text-primary)] line-clamp-1 group-hover:text-[var(--accent-primary)] transition-colors">
                       {offer.title}
                     </div>
                   </div>
@@ -142,7 +152,6 @@ export function MarketplaceView({
           {/* Search, Category, Level, Sort Controls */}
           <div className="surface-card rounded-2xl p-4 space-y-3">
             <div className="grid gap-3 sm:grid-cols-12">
-              {/* Search */}
               <div className="relative sm:col-span-5">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <label htmlFor="marketplace-search" className="sr-only">
@@ -156,7 +165,7 @@ export function MarketplaceView({
                     setQuery((q) => ({ ...q, search: e.target.value }))
                   }
                   placeholder="Search skill or mentor..."
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 pl-9 pr-8 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 pl-9 pr-8 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
                 />
                 {query.search && (
                   <button
@@ -170,7 +179,6 @@ export function MarketplaceView({
                 )}
               </div>
 
-              {/* Category Filter */}
               <div className="sm:col-span-3">
                 <label htmlFor="filter-category" className="sr-only">
                   Filter by category
@@ -198,7 +206,6 @@ export function MarketplaceView({
                 </div>
               </div>
 
-              {/* Level Filter */}
               <div className="sm:col-span-2">
                 <label htmlFor="filter-level" className="sr-only">
                   Filter by level
@@ -223,7 +230,6 @@ export function MarketplaceView({
                 </select>
               </div>
 
-              {/* Sort By */}
               <div className="sm:col-span-2">
                 <label htmlFor="sort-offers" className="sr-only">
                   Sort offers
@@ -272,7 +278,7 @@ export function MarketplaceView({
 
           {/* Offers Grid */}
           {filteredOffers.length === 0 ? (
-            <div className="surface-card rounded-2xl p-10 text-center">
+            <div className="animate-rise-in surface-card rounded-2xl p-10 text-center">
               <p className="font-editorial text-xl font-semibold">
                 No skill offers match those filters
               </p>
@@ -282,7 +288,7 @@ export function MarketplaceView({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-4 rounded-xl px-4 py-2 text-sm font-bold text-white cursor-pointer"
+                className="btn-shimmer mt-4 rounded-xl px-4 py-2 text-sm font-bold text-white cursor-pointer"
                 style={{ backgroundColor: 'var(--accent-primary)' }}
               >
                 Reset Marketplace Filters
@@ -290,7 +296,7 @@ export function MarketplaceView({
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredOffers.map((offer) => {
+              {filteredOffers.map((offer, idx) => {
                 const mentor = getMemberById(state, offer.mentorId)
                 const openSlots = getOpenSlotsForOffer(state, offer.id, now)
                 const isFullyBooked = openSlots.length === 0
@@ -300,118 +306,124 @@ export function MarketplaceView({
                 return (
                   <article
                     key={offer.id}
-                    className={`surface-card flex flex-col justify-between rounded-2xl p-4 transition ${
-                      isFullyBooked
-                        ? 'opacity-80'
-                        : 'hover:border-[var(--border-strong)] hover:shadow-sm'
+                    style={{ animationDelay: `${Math.min(idx * 35, 320)}ms` }}
+                    className={`animate-rise-in surface-card relative flex flex-col justify-between overflow-hidden rounded-2xl ${
+                      isFullyBooked ? 'opacity-80' : 'surface-card-interactive group'
                     }`}
                   >
-                    <div>
-                      {/* Top badges */}
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-full bg-[var(--bg-muted)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
-                          {offer.category}
-                        </span>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                            offer.level === 'Beginner'
-                              ? 'bg-[var(--emerald-soft)] text-[var(--emerald-ok)]'
-                              : offer.level === 'Intermediate'
-                                ? 'bg-[var(--amber-soft)] text-[var(--amber-warn)]'
-                                : 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
-                          }`}
-                        >
-                          {offer.level}
-                        </span>
-                      </div>
+                    {/* Category Gradient Accent Ribbon */}
+                    <div
+                      className={`h-1.5 w-full bg-gradient-to-r ${CATEGORY_ACCENT[offer.category]}`}
+                    />
 
-                      <h3 className="mt-3 text-base font-bold leading-snug text-[var(--text-primary)]">
-                        {offer.title}
-                      </h3>
-
-                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] line-clamp-2">
-                        {offer.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 space-y-3 pt-3 border-t border-[var(--border-subtle)]">
-                      {/* Mentor + Rating */}
-                      <div className="flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-2">
-                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--bg-muted)] font-mono-num text-[10px] font-bold text-[var(--text-primary)]">
-                            {mentor?.avatarInitials}
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="rounded-full bg-[var(--bg-muted)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
+                            {offer.category}
                           </span>
-                          <span className="font-semibold text-[var(--text-primary)]">
-                            {mentor?.name}
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                              offer.level === 'Beginner'
+                                ? 'bg-[var(--emerald-soft)] text-[var(--emerald-ok)]'
+                                : offer.level === 'Intermediate'
+                                  ? 'bg-[var(--amber-soft)] text-[var(--amber-warn)]'
+                                  : 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                            }`}
+                          >
+                            {offer.level}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1">
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
-                          <span className="font-mono-num font-bold text-[var(--text-primary)]">
-                            {rating.average !== null ? rating.average : 'New'}
-                          </span>
-                          {rating.count > 0 && (
-                            <span className="text-[var(--text-secondary)]">
-                              ({rating.count})
+                        <h3 className="mt-3 text-base font-bold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
+                          {offer.title}
+                        </h3>
+
+                        <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] line-clamp-2">
+                          {offer.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-4 space-y-3 pt-3 border-t border-[var(--border-subtle)]">
+                        {/* Mentor + Rating */}
+                        <div className="flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--bg-muted)] font-mono-num text-[10px] font-bold text-[var(--text-primary)] ring-1 ring-[var(--border-subtle)]">
+                              {mentor?.avatarInitials}
+                            </span>
+                            <span className="font-semibold text-[var(--text-primary)]">
+                              {mentor?.name}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1 rounded-full bg-[var(--bg-muted)]/70 px-2 py-0.5">
+                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+                            <span className="font-mono-num font-bold text-[var(--text-primary)]">
+                              {rating.average !== null ? rating.average : 'New'}
+                            </span>
+                            {rating.count > 0 && (
+                              <span className="text-[var(--text-secondary)]">
+                                ({rating.count})
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Cost, Duration, Open Slots */}
+                        <div className="flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-3">
+                            <span className="font-mono-num inline-flex items-center gap-1 font-bold text-[var(--accent-primary)]">
+                              <Coins className="h-3.5 w-3.5" />
+                              {offer.creditCost} cr
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[var(--text-secondary)]">
+                              <Clock className="h-3.5 w-3.5" />
+                              {offer.durationMinutes}m
+                            </span>
+                          </div>
+
+                          {isFullyBooked ? (
+                            <span className="rounded-full bg-[var(--crimson-soft)] px-2.5 py-0.5 font-semibold text-[var(--crimson-err)]">
+                              Fully Booked
+                            </span>
+                          ) : (
+                            <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[var(--emerald-soft)] px-2.5 py-0.5 font-semibold text-[var(--emerald-ok)]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--emerald-ok)] animate-pulse" />
+                              {openSlots.length} open slot
+                              {openSlots.length > 1 ? 's' : ''}
                             </span>
                           )}
                         </div>
-                      </div>
 
-                      {/* Cost, Duration, Open Slots */}
-                      <div className="flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-3">
-                          <span className="font-mono-num inline-flex items-center gap-1 font-bold text-[var(--accent-primary)]">
-                            <Coins className="h-3.5 w-3.5" />
-                            {offer.creditCost} cr
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[var(--text-secondary)]">
-                            <Clock className="h-3.5 w-3.5" />
-                            {offer.durationMinutes}m
-                          </span>
-                        </div>
-
+                        {/* CTA Button */}
                         {isFullyBooked ? (
-                          <span className="rounded-full bg-[var(--crimson-soft)] px-2.5 py-0.5 font-semibold text-[var(--crimson-err)]">
-                            Fully Booked
-                          </span>
+                          <button
+                            type="button"
+                            disabled
+                            className="w-full cursor-not-allowed rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] py-2 text-xs font-bold text-[var(--text-secondary)]"
+                          >
+                            Fully Booked — Cannot Be Booked
+                          </button>
+                        ) : isSelfOffer ? (
+                          <button
+                            type="button"
+                            onClick={() => onSelectOffer(offer)}
+                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-muted)] py-2 text-xs font-bold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] cursor-pointer"
+                          >
+                            <UserX className="h-3.5 w-3.5" />
+                            Your Offer (Self-Booking Blocked)
+                          </button>
                         ) : (
-                          <span className="font-mono-num rounded-full bg-[var(--emerald-soft)] px-2.5 py-0.5 font-semibold text-[var(--emerald-ok)]">
-                            {openSlots.length} open slot
-                            {openSlots.length > 1 ? 's' : ''}
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onSelectOffer(offer)}
+                            className="btn-shimmer w-full rounded-xl py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:shadow-md cursor-pointer"
+                            style={{ backgroundColor: 'var(--accent-primary)' }}
+                          >
+                            View Slots &amp; Book →
+                          </button>
                         )}
                       </div>
-
-                      {/* CTA Button */}
-                      {isFullyBooked ? (
-                        <button
-                          type="button"
-                          disabled
-                          className="w-full cursor-not-allowed rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] py-2 text-xs font-bold text-[var(--text-secondary)]"
-                        >
-                          Fully Booked — Cannot Be Booked
-                        </button>
-                      ) : isSelfOffer ? (
-                        <button
-                          type="button"
-                          onClick={() => onSelectOffer(offer)}
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-muted)] py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                        >
-                          <UserX className="h-3.5 w-3.5" />
-                          Your Offer (Self-Booking Blocked)
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onSelectOffer(offer)}
-                          className="w-full rounded-xl py-2 text-xs font-bold text-white shadow-xs transition hover:opacity-95 cursor-pointer"
-                          style={{ backgroundColor: 'var(--accent-primary)' }}
-                        >
-                          View Slots &amp; Book
-                        </button>
-                      )}
                     </div>
                   </article>
                 )
@@ -420,7 +432,7 @@ export function MarketplaceView({
           )}
         </div>
 
-        {/* Right Rail: Top Mentors Leaderboard (Optional Enhancement #4) */}
+        {/* Right Rail: Top Mentors Leaderboard */}
         <aside className="space-y-4 lg:col-span-3">
           <div className="surface-card rounded-2xl p-4">
             <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
@@ -437,14 +449,24 @@ export function MarketplaceView({
               {leaderboard.map((entry, idx) => (
                 <li
                   key={entry.member.id}
-                  className={`flex items-center justify-between rounded-xl p-2.5 ${
+                  className={`flex items-center justify-between rounded-xl p-2.5 transition-all duration-200 hover:-translate-x-0.5 ${
                     entry.member.id === state.activeMemberId
-                      ? 'bg-[var(--accent-soft)]/70 border border-[var(--accent-primary)]/30'
-                      : 'bg-[var(--bg-muted)]/60'
+                      ? 'bg-[var(--accent-soft)]/80 border border-[var(--accent-primary)]/40 shadow-xs'
+                      : 'bg-[var(--bg-muted)]/60 hover:bg-[var(--bg-muted)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-xs font-bold text-[var(--text-primary)]">
+                    <span
+                      className={`font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                        idx === 0
+                          ? 'bg-amber-400/25 text-amber-600 dark:text-amber-300'
+                          : idx === 1
+                            ? 'bg-slate-400/25 text-slate-600 dark:text-slate-300'
+                            : idx === 2
+                              ? 'bg-orange-400/20 text-orange-600 dark:text-orange-300'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                      }`}
+                    >
                       #{idx + 1}
                     </span>
                     <div className="min-w-0">
@@ -472,10 +494,17 @@ export function MarketplaceView({
               Exchange Rules
             </h3>
             <ul className="space-y-1.5 leading-relaxed">
-              <li>• Max <strong>3 active bookings</strong> per learner.</li>
+              <li>
+                • Max <strong>3 active bookings</strong> per learner.
+              </li>
               <li>• Overlapping session times are blocked.</li>
-              <li>• Credits stay in escrow until mentor marks Completed after start time.</li>
-              <li>• Cancel ≥2h before: 100% refund; &lt;2h: 50% rounded down.</li>
+              <li>
+                • Credits stay in escrow until mentor marks Completed after
+                start time.
+              </li>
+              <li>
+                • Cancel ≥2h before: 100% refund; &lt;2h: 50% rounded down.
+              </li>
             </ul>
           </div>
         </aside>

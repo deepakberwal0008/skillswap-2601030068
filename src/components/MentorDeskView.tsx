@@ -170,7 +170,7 @@ export function MentorDeskView({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. TypeScript Generics & Narrowing"
-              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm focus:border-[var(--accent-primary)] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm transition focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
             />
           </div>
 
@@ -303,7 +303,7 @@ export function MentorDeskView({
                   key={preset.label}
                   type="button"
                   onClick={() => addQuickRelativeSlot(preset.hours)}
-                  className="font-mono-num rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
+                  className="font-mono-num rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition hover:-translate-y-0.5 hover:border-[var(--accent-primary)] cursor-pointer"
                 >
                   {preset.label}
                 </button>
@@ -316,12 +316,12 @@ export function MentorDeskView({
                 type="datetime-local"
                 value={slotInput}
                 onChange={(e) => setSlotInput(e.target.value)}
-                className="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs focus:border-[var(--accent-primary)] focus:outline-none"
+                className="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-1.5 text-xs focus:border-[var(--accent-primary)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={addCustomSlot}
-                className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[var(--text-primary)] px-3 py-1.5 text-xs font-bold text-[var(--bg-canvas)] cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[var(--text-primary)] px-3 py-1.5 text-xs font-bold text-[var(--bg-canvas)] transition hover:opacity-90 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Slot
@@ -333,7 +333,7 @@ export function MentorDeskView({
                 {slotTimes.map((ts) => (
                   <li
                     key={ts}
-                    className="flex items-center justify-between rounded-lg bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs"
+                    className="animate-rise-in flex items-center justify-between rounded-lg bg-[var(--bg-surface-solid)] px-2.5 py-1.5 text-xs"
                   >
                     <span>{formatDateTimeRange(ts, durationMinutes)}</span>
                     <button
@@ -353,7 +353,7 @@ export function MentorDeskView({
           {formError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-[var(--crimson-err)]/40 bg-[var(--crimson-soft)] p-3 text-xs font-semibold text-[var(--crimson-err)]"
+              className="animate-toast-in flex items-start gap-2 rounded-xl border border-[var(--crimson-err)]/40 bg-[var(--crimson-soft)] p-3 text-xs font-semibold text-[var(--crimson-err)]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{formError}</span>
@@ -363,7 +363,7 @@ export function MentorDeskView({
           {formSuccess && (
             <div
               role="status"
-              className="flex items-start gap-2 rounded-xl border border-[var(--emerald-ok)]/40 bg-[var(--emerald-soft)] p-3 text-xs font-semibold text-[var(--emerald-ok)]"
+              className="animate-toast-in flex items-start gap-2 rounded-xl border border-[var(--emerald-ok)]/40 bg-[var(--emerald-soft)] p-3 text-xs font-semibold text-[var(--emerald-ok)]"
             >
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{formSuccess}</span>
@@ -372,7 +372,7 @@ export function MentorDeskView({
 
           <button
             type="submit"
-            className="w-full rounded-xl py-2.5 text-sm font-bold text-white shadow-xs transition hover:opacity-95 cursor-pointer"
+            className="btn-shimmer w-full rounded-xl py-2.5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer"
             style={{ backgroundColor: 'var(--accent-primary)' }}
           >
             Publish Skill Offer
@@ -390,7 +390,8 @@ export function MentorDeskView({
                 Bookings on Your Offers ({mentorBookings.length})
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Sorted chronologically by start time. Mark Completed after start time to earn credits.
+                Sorted chronologically by start time. Mark Completed after start
+                time to earn credits.
               </p>
             </div>
 
@@ -398,9 +399,9 @@ export function MentorDeskView({
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                   viewMode === 'list'
-                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                    ? 'bg-[var(--bg-surface-solid)] text-[var(--text-primary)] shadow-xs'
                     : 'text-[var(--text-secondary)]'
                 }`}
               >
@@ -410,9 +411,9 @@ export function MentorDeskView({
               <button
                 type="button"
                 onClick={() => setViewMode('calendar')}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                   viewMode === 'calendar'
-                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                    ? 'bg-[var(--bg-surface-solid)] text-[var(--text-primary)] shadow-xs'
                     : 'text-[var(--text-secondary)]'
                 }`}
               >
@@ -435,7 +436,7 @@ export function MentorDeskView({
               </div>
             ) : (
               <div className="space-y-3">
-                {mentorBookings.map((booking) => {
+                {mentorBookings.map((booking, idx) => {
                   const offer = getOfferById(state, booking.offerId)
                   const learner = getMemberById(state, booking.learnerId)
                   const hasStarted = now >= booking.startTime
@@ -445,11 +446,12 @@ export function MentorDeskView({
                   return (
                     <div
                       key={booking.id}
-                      className="surface-muted flex flex-col gap-3 rounded-xl p-4 sm:flex-row sm:items-center sm:justify-between"
+                      style={{ animationDelay: `${Math.min(idx * 45, 270)}ms` }}
+                      className="animate-rise-in surface-muted flex flex-col gap-3 rounded-xl p-4 transition hover:-translate-y-0.5 hover:border-[var(--border-strong)] sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono-num rounded bg-[var(--bg-surface)] px-2 py-0.5 text-xs font-bold">
+                          <span className="font-mono-num rounded bg-[var(--bg-surface-solid)] px-2 py-0.5 text-xs font-bold">
                             {booking.id}
                           </span>
                           <span
@@ -501,16 +503,16 @@ export function MentorDeskView({
                           <button
                             type="button"
                             onClick={() => onCompleteSession(booking.id)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--emerald-ok)] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:opacity-90 cursor-pointer"
+                            className="btn-shimmer inline-flex items-center gap-1.5 rounded-xl bg-[var(--emerald-ok)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer"
                           >
-                            <CheckCircle2 className="h-4 w-4" />
+                            <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
                             Mark Completed (+{booking.creditCost} cr)
                           </button>
                         ) : (
                           <button
                             type="button"
                             onClick={() => onCompleteSession(booking.id)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                             title={
                               booking.status === 'Cancelled'
                                 ? 'Cancelled sessions cannot be completed'
@@ -543,7 +545,7 @@ export function MentorDeskView({
               return (
                 <div
                   key={offer.id}
-                  className="surface-muted rounded-xl p-3.5 text-xs space-y-1"
+                  className="surface-muted rounded-xl p-3.5 text-xs space-y-1 transition hover:border-[var(--border-strong)]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-sm text-[var(--text-primary)]">
