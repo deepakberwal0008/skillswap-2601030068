@@ -41,25 +41,30 @@ export function App() {
 
   return (
     <div className="bg-grid-pattern relative min-h-screen flex flex-col overflow-x-clip">
-      {/* Ambient Moving Gradient Aura Orbs */}
+      {/* Multi-layered Moving Aurora Mesh + Subtle Film Grain */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       >
         <div
-          className="animate-orb-slow absolute -top-32 -left-24 h-[28rem] w-[28rem] rounded-full blur-3xl opacity-55"
+          className="animate-orb-slow absolute -top-40 -left-24 h-[34rem] w-[34rem] rounded-full blur-[90px] opacity-75"
           style={{
-            background:
-              'radial-gradient(circle, var(--glow-accent) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, var(--orb-1) 0%, transparent 70%)',
           }}
         />
         <div
-          className="animate-orb-reverse absolute top-1/3 -right-32 h-[32rem] w-[32rem] rounded-full blur-3xl opacity-50"
+          className="animate-orb-reverse absolute top-1/4 -right-36 h-[38rem] w-[38rem] rounded-full blur-[100px] opacity-70"
           style={{
-            background:
-              'radial-gradient(circle, var(--glow-emerald) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, var(--orb-2) 0%, transparent 70%)',
           }}
         />
+        <div
+          className="animate-orb-mid absolute -bottom-40 left-1/3 h-[30rem] w-[30rem] rounded-full blur-[95px] opacity-60"
+          style={{
+            background: 'radial-gradient(circle, var(--orb-3) 0%, transparent 70%)',
+          }}
+        />
+        <div className="noise-overlay absolute inset-0" />
       </div>
 
       <Header
@@ -84,7 +89,7 @@ export function App() {
         >
           <div
             role="status"
-            className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border px-4 py-3.5 text-sm shadow-2xl backdrop-blur-xl ${
+            className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border px-4 py-3.5 text-sm shadow-2xl backdrop-blur-2xl ${
               toast.ok
                 ? 'border-[var(--emerald-ok)]/45 bg-[var(--bg-surface)] text-[var(--text-primary)]'
                 : 'border-[var(--crimson-err)]/55 bg-[var(--crimson-soft)] text-[var(--crimson-err)]'
@@ -109,7 +114,11 @@ export function App() {
       )}
 
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <LandingSummaryStrip state={state} onQuickNavigate={setActiveTab} />
+        <LandingSummaryStrip
+          state={state}
+          onQuickNavigate={setActiveTab}
+          onOpenAudit={() => setAuditOpen(true)}
+        />
 
         <div key={activeTab} className="animate-rise-in">
           {activeTab === 'marketplace' && (

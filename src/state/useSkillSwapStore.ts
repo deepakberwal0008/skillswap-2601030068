@@ -10,7 +10,7 @@ import {
 import { ActionResult, Booking, CreateOfferInput, SkillSwapState } from '../domain/types'
 
 const STORAGE_KEY = 'skillswap_v1_state'
-const THEME_KEY = 'skillswap_theme_v1'
+const THEME_KEY = 'skillswap_theme_v2'
 const AUDIT_KEY = 'skillswap_audit_v1'
 
 export type ThemeMode = 'light' | 'dark'
@@ -90,7 +90,7 @@ function loadTheme(): ThemeMode {
   } catch {
     // Ignore storage failures
   }
-  return 'light'
+  return 'dark'
 }
 
 function loadAudit(): AuditProgress {

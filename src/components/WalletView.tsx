@@ -17,6 +17,8 @@ import {
 import { LedgerEntryType, SkillSwapState } from '../domain/types'
 import { formatShortTimestamp } from '../utils/formatters'
 import { AnimatedNumber } from './AnimatedNumber'
+import { CreditRingChart } from './CreditRingChart'
+import { SpotlightCard } from './SpotlightCard'
 
 interface WalletViewProps {
   state: SkillSwapState
@@ -66,96 +68,107 @@ export function WalletView({ state }: WalletViewProps) {
     <div className="space-y-6">
       {/* Wallet Top Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div
+        <SpotlightCard
           style={{ animationDelay: '0ms' }}
           className="animate-rise-in surface-card surface-card-interactive rounded-2xl p-5"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              Available Balance
-            </span>
-            <Coins className="h-4 w-4 text-[var(--accent-primary)]" />
+          <div className="relative z-10">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                Available Balance
+              </span>
+              <Coins className="h-4 w-4 text-[var(--accent-primary)]" />
+            </div>
+            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
+              <AnimatedNumber value={recon.balance} />{' '}
+              <span className="text-sm font-medium text-[var(--text-secondary)]">
+                credits
+              </span>
+            </div>
+            <p className="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
+              Base {recon.startingCredits} + Ledger (
+              {recon.ledgerSum >= 0 ? `+${recon.ledgerSum}` : recon.ledgerSum})
+            </p>
           </div>
-          <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
-            <AnimatedNumber value={recon.balance} />{' '}
-            <span className="text-sm font-medium text-[var(--text-secondary)]">
-              credits
-            </span>
-          </div>
-          <p className="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
-            Base {recon.startingCredits} + Ledger (
-            {recon.ledgerSum >= 0 ? `+${recon.ledgerSum}` : recon.ledgerSum})
-          </p>
-        </div>
+        </SpotlightCard>
 
-        <div
+        <SpotlightCard
           style={{ animationDelay: '60ms' }}
           className="animate-rise-in surface-card surface-card-interactive rounded-2xl p-5"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              Locked in Escrow
-            </span>
-            <Lock className="h-4 w-4 text-[var(--amber-warn)]" />
+          <div className="relative z-10">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                Locked in Escrow
+              </span>
+              <Lock className="h-4 w-4 text-[var(--amber-warn)]" />
+            </div>
+            <div className="mt-2 text-3xl font-bold text-[var(--amber-warn)]">
+              <AnimatedNumber value={recon.escrowHeld} />{' '}
+              <span className="text-sm font-medium">credits</span>
+            </div>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Held on active Booked sessions until completion
+            </p>
           </div>
-          <div className="mt-2 text-3xl font-bold text-[var(--amber-warn)]">
-            <AnimatedNumber value={recon.escrowHeld} />{' '}
-            <span className="text-sm font-medium">credits</span>
-          </div>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Held on active Booked sessions until completion
-          </p>
-        </div>
+        </SpotlightCard>
 
-        <div
+        <SpotlightCard
           style={{ animationDelay: '120ms' }}
           className="animate-rise-in surface-card surface-card-interactive rounded-2xl p-5"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              Earned Teaching
-            </span>
-            <ArrowDownLeft className="h-4 w-4 text-[var(--emerald-ok)]" />
+          <div className="relative z-10">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                Earned Teaching
+              </span>
+              <ArrowDownLeft className="h-4 w-4 text-[var(--emerald-ok)]" />
+            </div>
+            <div className="mt-2 text-3xl font-bold text-[var(--emerald-ok)]">
+              <AnimatedNumber value={recon.totalEarned} prefix="+" />{' '}
+              <span className="text-sm font-medium">credits</span>
+            </div>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Credited only after mentor completes session
+            </p>
           </div>
-          <div className="mt-2 text-3xl font-bold text-[var(--emerald-ok)]">
-            <AnimatedNumber value={recon.totalEarned} prefix="+" />{' '}
-            <span className="text-sm font-medium">credits</span>
-          </div>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Credited only after mentor completes session
-          </p>
-        </div>
+        </SpotlightCard>
 
-        <div
+        <SpotlightCard
           style={{ animationDelay: '180ms' }}
           className="animate-rise-in surface-card surface-card-interactive rounded-2xl p-5"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              Spent / Refunded
-            </span>
-            <RefreshCw className="h-4 w-4 text-[var(--text-secondary)]" />
+          <div className="relative z-10">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                Spent / Refunded
+              </span>
+              <RefreshCw className="h-4 w-4 text-[var(--text-secondary)]" />
+            </div>
+            <div className="font-mono-num mt-2 text-2xl font-bold text-[var(--text-primary)]">
+              -{recon.totalSpent}{' '}
+              <span className="text-base text-[var(--emerald-ok)]">
+                (+{recon.totalRefunded} back)
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Every booking &amp; cancellation is audited
+            </p>
           </div>
-          <div className="font-mono-num mt-2 text-2xl font-bold text-[var(--text-primary)]">
-            -{recon.totalSpent}{' '}
-            <span className="text-base text-[var(--emerald-ok)]">
-              (+{recon.totalRefunded} back)
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Every booking &amp; cancellation is audited
-          </p>
-        </div>
+        </SpotlightCard>
       </div>
 
-      {/* Mathematical Reconciliation Audit Banner */}
-      <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--emerald-soft)] text-[var(--emerald-ok)]">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
-          <div>
+      {/* Mathematical Reconciliation Audit + Animated SVG Ring Chart */}
+      <SpotlightCard className="surface-card flex flex-wrap items-center justify-between gap-6 rounded-2xl px-5 py-4">
+        <div className="relative z-10 flex flex-wrap items-center gap-5">
+          <CreditRingChart
+            available={recon.balance}
+            escrow={recon.escrowHeld}
+            earned={recon.totalEarned}
+          />
+          <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-sm font-bold">
+              <ShieldCheck className="h-4 w-4 text-[var(--emerald-ok)]" />
               <span>Live Ledger Integrity Check</span>
               <span className="badge-shimmer inline-flex items-center gap-1.5 rounded-full bg-[var(--emerald-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--emerald-ok)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--emerald-ok)] animate-pulse" />
@@ -168,18 +181,32 @@ export function WalletView({ state }: WalletViewProps) {
               {recon.ledgerSum >= 0 ? `+${recon.ledgerSum}` : recon.ledgerSum}{' '}
               ledger sum) = {recon.balance} credits
             </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-semibold text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
+                Available ({recon.balance})
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[var(--amber-warn)]" />
+                Escrow ({recon.escrowHeld})
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[var(--emerald-ok)]" />
+                Earned ({recon.totalEarned})
+              </span>
+            </div>
           </div>
         </div>
 
         <button
           type="button"
           onClick={handleExportCsv}
-          className="btn-shimmer inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-4 py-2 text-xs font-bold text-[var(--text-primary)] transition hover:-translate-y-0.5 hover:shadow-sm cursor-pointer"
+          className="btn-shimmer relative z-10 inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-4 py-2.5 text-xs font-bold text-[var(--text-primary)] transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer"
         >
           <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
           Export Ledger CSV
         </button>
-      </div>
+      </SpotlightCard>
 
       {/* Ledger Table */}
       <div className="surface-card overflow-hidden rounded-2xl">
