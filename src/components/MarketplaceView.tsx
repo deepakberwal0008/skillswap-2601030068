@@ -43,12 +43,12 @@ interface MarketplaceViewProps {
 }
 
 const CATEGORY_ACCENT: Record<SkillCategory, string> = {
-  Programming: 'from-orange-500 via-amber-500 to-orange-400',
-  Design: 'from-rose-500 via-pink-500 to-orange-400',
+  Programming: 'from-indigo-500 via-violet-500 to-sky-400',
+  Design: 'from-rose-500 via-pink-500 to-amber-400',
   Music: 'from-violet-500 via-fuchsia-500 to-indigo-400',
   Languages: 'from-emerald-500 via-teal-400 to-cyan-400',
-  Academics: 'from-sky-500 via-cyan-400 to-teal-400',
-  'Career & Tools': 'from-amber-500 via-yellow-500 to-orange-400',
+  Academics: 'from-sky-500 via-cyan-400 to-indigo-400',
+  'Career & Tools': 'from-amber-500 via-orange-400 to-rose-400',
 }
 
 const CATEGORY_ICON: Record<SkillCategory, typeof Code2> = {
@@ -83,6 +83,10 @@ export function MarketplaceView({
   )
 
   const leaderboard = useMemo(() => getMentorLeaderboard(state), [state])
+  const maxCompleted = Math.max(
+    1,
+    ...leaderboard.map((e) => e.completedSessions)
+  )
 
   const hasActiveFilters =
     query.search.trim().length > 0 ||
@@ -99,78 +103,61 @@ export function MarketplaceView({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Personalized Recommendations Strip */}
-      <SpotlightCard className="surface-card rounded-2xl p-4 sm:p-5">
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[var(--accent-primary)] animate-pulse" />
-            <h2 className="text-sm font-bold tracking-tight">
-              Recommended for You
-            </h2>
-            {recommendations.basedOnCategories.length > 0 && (
-              <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)]">
-                Based on your {recommendations.basedOnCategories.join(' & ')}{' '}
-                bookings
-              </span>
-            )}
-          </div>
-          <span className="text-xs text-[var(--text-secondary)]">
-            {recommendations.offers.length > 0
-              ? 'Open peer slots matched to your history'
-              : 'Book a session to unlock personalized category picks'}
+    <div className="space-y-4">
+      {/* Sleek Single-Line Personalized Recommendations Ribbon */}
+      <div
+        aria-label="Recommended offers"
+        className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-primary)]">
+            <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+            For You
           </span>
-        </div>
-
-        {recommendations.offers.length > 0 && (
-          <div className="relative z-10 mt-3 grid gap-3 sm:grid-cols-3">
-            {recommendations.offers.map((offer, idx) => {
-              const mentor = getMemberById(state, offer.mentorId)
-              const openSlots = getOpenSlotsForOffer(state, offer.id, now).length
-              const rating = getOfferRatingSummary(state, offer.id)
-              const CatIcon = CATEGORY_ICON[offer.category]
-              return (
-                <button
-                  key={offer.id}
-                  type="button"
-                  onClick={() => onSelectOffer(offer)}
-                  style={{ animationDelay: `${idx * 60}ms` }}
-                  className="animate-rise-in surface-muted group flex flex-col justify-between rounded-xl p-3.5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent-primary)] hover:shadow-md cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--text-secondary)]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <CatIcon className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                        {offer.category}
-                      </span>
-                      <span className="font-mono-num text-[var(--accent-primary)]">
-                        {offer.creditCost} cr
-                      </span>
-                    </div>
-                    <div className="mt-1.5 font-semibold text-sm text-[var(--text-primary)] line-clamp-1 group-hover:text-[var(--accent-primary)] transition-colors">
+          {recommendations.basedOnCategories.length > 0 && (
+            <span className="hidden rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)] sm:inline">
+              {recommendations.basedOnCategories.join(' · ')}
+            </span>
+          )}
+          <span className="text-[var(--border-strong)]">|</span>
+          {recommendations.offers.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {recommendations.offers.map((offer) => {
+                const openSlots = getOpenSlotsForOffer(state, offer.id, now).length
+                return (
+                  <button
+                    key={offer.id}
+                    type="button"
+                    onClick={() => onSelectOffer(offer)}
+                    className="surface-muted inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold transition hover:-translate-y-0.5 hover:border-[var(--accent-primary)] cursor-pointer"
+                  >
+                    <span className="text-[var(--text-primary)]">
                       {offer.title}
-                    </div>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-xs text-[var(--text-secondary)]">
-                    <span>{mentor?.name}</span>
-                    <span className="font-mono-num">
-                      {rating.average ? `${rating.average} ★` : 'New'} ·{' '}
+                    </span>
+                    <span className="font-mono-num text-[11px] font-bold text-[var(--accent-primary)]">
+                      {offer.creditCost}cr
+                    </span>
+                    <span className="font-mono-num text-[10px] text-[var(--emerald-ok)]">
                       {openSlots} open
                     </span>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        )}
-      </SpotlightCard>
+                  </button>
+                )
+              })}
+            </div>
+          ) : (
+            <span className="text-xs text-[var(--text-secondary)]">
+              Book your first session to unlock personalized category matches.
+            </span>
+          )}
+        </div>
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         {/* Main Marketplace Column */}
         <div className="space-y-4 lg:col-span-9">
-          {/* Search, Category, Level, Sort Controls */}
-          <div className="surface-card rounded-2xl p-4 space-y-3">
-            <div className="grid gap-3 sm:grid-cols-12">
+          {/* Search, Category, Level, Sort Bar */}
+          <div className="surface-card rounded-2xl p-3.5 space-y-2.5">
+            <div className="grid gap-2.5 sm:grid-cols-12">
               <div className="relative sm:col-span-5">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <label htmlFor="marketplace-search" className="sr-only">
@@ -298,7 +285,7 @@ export function MarketplaceView({
           {/* Offers Grid */}
           {filteredOffers.length === 0 ? (
             <div className="animate-rise-in surface-card rounded-2xl p-10 text-center">
-              <p className="font-editorial text-xl font-semibold">
+              <p className="font-editorial text-xl font-bold">
                 No skill offers match those filters
               </p>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -326,26 +313,26 @@ export function MarketplaceView({
                 return (
                   <SpotlightCard
                     key={offer.id}
-                    style={{ animationDelay: `${Math.min(idx * 35, 320)}ms` }}
+                    style={{ animationDelay: `${Math.min(idx * 30, 300)}ms` }}
                     className={`animate-rise-in surface-card flex flex-col justify-between overflow-hidden rounded-2xl ${
                       isFullyBooked
-                        ? 'opacity-80'
+                        ? 'opacity-75'
                         : 'surface-card-interactive group'
                     }`}
                   >
                     <div
-                      className={`h-1 w-full bg-gradient-to-r ${CATEGORY_ACCENT[offer.category]}`}
+                      className={`h-[3px] w-full bg-gradient-to-r ${CATEGORY_ACCENT[offer.category]}`}
                     />
 
                     <div className="relative z-10 flex flex-1 flex-col justify-between p-4">
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-muted)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-muted)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
                             <CatIcon className="h-3 w-3 text-[var(--accent-primary)]" />
                             {offer.category}
                           </span>
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold ${
                               offer.level === 'Beginner'
                                 ? 'bg-[var(--emerald-soft)] text-[var(--emerald-ok)]'
                                 : offer.level === 'Intermediate'
@@ -357,7 +344,7 @@ export function MarketplaceView({
                           </span>
                         </div>
 
-                        <h3 className="mt-3 text-base font-bold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
+                        <h3 className="mt-3 text-base font-bold leading-snug tracking-tight text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
                           {offer.title}
                         </h3>
 
@@ -378,7 +365,7 @@ export function MarketplaceView({
                           </div>
 
                           <div className="flex items-center gap-1 rounded-full bg-[var(--bg-muted)] px-2 py-0.5">
-                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
                             <span className="font-mono-num font-bold text-[var(--text-primary)]">
                               {rating.average !== null ? rating.average : 'New'}
                             </span>
@@ -403,14 +390,13 @@ export function MarketplaceView({
                           </div>
 
                           {isFullyBooked ? (
-                            <span className="rounded-full bg-[var(--crimson-soft)] px-2.5 py-0.5 font-semibold text-[var(--crimson-err)]">
+                            <span className="rounded-full bg-[var(--crimson-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--crimson-err)]">
                               Fully Booked
                             </span>
                           ) : (
-                            <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[var(--emerald-soft)] px-2.5 py-0.5 font-semibold text-[var(--emerald-ok)]">
+                            <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[var(--emerald-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--emerald-ok)]">
                               <span className="h-1.5 w-1.5 rounded-full bg-[var(--emerald-ok)] animate-pulse" />
-                              {openSlots.length} open slot
-                              {openSlots.length > 1 ? 's' : ''}
+                              {openSlots.length} open
                             </span>
                           )}
                         </div>
@@ -421,7 +407,7 @@ export function MarketplaceView({
                             disabled
                             className="w-full cursor-not-allowed rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] py-2 text-xs font-bold text-[var(--text-secondary)]"
                           >
-                            Fully Booked — Cannot Be Booked
+                            Fully Booked
                           </button>
                         ) : isSelfOffer ? (
                           <button
@@ -430,19 +416,19 @@ export function MarketplaceView({
                             className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-muted)] py-2 text-xs font-bold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] cursor-pointer"
                           >
                             <UserX className="h-3.5 w-3.5" />
-                            Your Offer (Self-Booking Blocked)
+                            Your Offer (Self-Block)
                           </button>
                         ) : (
                           <button
                             type="button"
                             onClick={() => onSelectOffer(offer)}
-                            className="btn-shimmer w-full rounded-xl py-2.5 text-xs font-bold text-white shadow-md transition-all duration-200 hover:shadow-lg cursor-pointer"
+                            className="btn-shimmer w-full rounded-xl py-2 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:shadow-md cursor-pointer"
                             style={{
                               background:
-                                'linear-gradient(135deg, var(--accent-primary), #ec7446)',
+                                'linear-gradient(135deg, var(--accent-primary), #6366f1)',
                             }}
                           >
-                            View Slots &amp; Book →
+                            Select Time Slot →
                           </button>
                         )}
                       </div>
@@ -454,7 +440,7 @@ export function MarketplaceView({
           )}
         </div>
 
-        {/* Right Rail: Top Mentors Leaderboard */}
+        {/* Right Rail: Top Mentors Leaderboard with Animated Progress Bars */}
         <aside className="space-y-4 lg:col-span-3">
           <SpotlightCard className="surface-card rounded-2xl p-4">
             <div className="relative z-10">
@@ -463,70 +449,78 @@ export function MarketplaceView({
                 <div>
                   <h2 className="text-sm font-bold">Top Mentors</h2>
                   <p className="text-[11px] text-[var(--text-secondary)]">
-                    Ranked by completed sessions
+                    By completed sessions
                   </p>
                 </div>
               </div>
 
               <ol className="mt-3 space-y-2.5">
-                {leaderboard.map((entry, idx) => (
-                  <li
-                    key={entry.member.id}
-                    className={`flex items-center justify-between rounded-xl p-2.5 transition-all duration-200 hover:-translate-x-0.5 ${
-                      entry.member.id === state.activeMemberId
-                        ? 'bg-[var(--accent-soft)] border border-[var(--accent-primary)]/40 shadow-xs'
-                        : 'bg-[var(--bg-muted)]/75 hover:bg-[var(--bg-muted)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-                          idx === 0
-                            ? 'bg-amber-400/25 text-amber-500 dark:text-amber-300'
-                            : idx === 1
-                              ? 'bg-slate-400/25 text-slate-600 dark:text-slate-300'
-                              : idx === 2
-                                ? 'bg-orange-400/20 text-orange-500 dark:text-orange-300'
-                                : 'bg-[var(--bg-surface-solid)] text-[var(--text-primary)]'
-                        }`}
-                      >
-                        #{idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-xs font-bold text-[var(--text-primary)]">
-                          {entry.member.name}
+                {leaderboard.map((entry, idx) => {
+                  const pct = Math.round(
+                    (entry.completedSessions / maxCompleted) * 100
+                  )
+                  return (
+                    <li
+                      key={entry.member.id}
+                      className={`rounded-xl p-2.5 transition-all duration-200 hover:-translate-x-0.5 ${
+                        entry.member.id === state.activeMemberId
+                          ? 'bg-[var(--accent-soft)] border border-[var(--accent-primary)]/40'
+                          : 'bg-[var(--bg-muted)]/75 hover:bg-[var(--bg-muted)]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${
+                              idx === 0
+                                ? 'bg-amber-400/20 text-amber-400'
+                                : idx === 1
+                                  ? 'bg-zinc-400/20 text-zinc-300'
+                                  : 'bg-[var(--bg-surface-solid)] text-[var(--text-secondary)]'
+                            }`}
+                          >
+                            #{idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-bold text-[var(--text-primary)]">
+                              {entry.member.name}
+                            </div>
+                            <div className="text-[11px] text-[var(--text-secondary)]">
+                              {entry.completedSessions} done ·{' '}
+                              {entry.averageRating !== null
+                                ? `${entry.averageRating} ★`
+                                : 'Unrated'}
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-[11px] text-[var(--text-secondary)]">
-                          {entry.completedSessions} completed ·{' '}
-                          {entry.averageRating !== null
-                            ? `${entry.averageRating} ★`
-                            : 'No ratings'}
+                        <div className="font-mono-num shrink-0 text-xs font-bold text-[var(--emerald-ok)]">
+                          +{entry.creditsEarned}
                         </div>
                       </div>
-                    </div>
-                    <div className="font-mono-num shrink-0 text-right text-xs font-bold text-[var(--emerald-ok)]">
-                      +{entry.creditsEarned} cr
-                    </div>
-                  </li>
-                ))}
+                      <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
+                        <div
+                          className="h-full rounded-full bg-[var(--emerald-ok)] transition-all duration-500"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </li>
+                  )
+                })}
               </ol>
             </div>
           </SpotlightCard>
 
-          <SpotlightCard className="surface-card rounded-2xl p-4 text-xs text-[var(--text-secondary)] space-y-2">
+          <SpotlightCard className="surface-card rounded-2xl p-4 text-xs text-[var(--text-secondary)]">
             <div className="relative z-10 space-y-2">
               <h3 className="font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                Exchange Rules
+                Protocol Guarantees
               </h3>
               <ul className="space-y-1.5 leading-relaxed">
                 <li>
                   • Max <strong>3 active bookings</strong> per learner.
                 </li>
-                <li>• Overlapping session times are blocked.</li>
-                <li>
-                  • Credits stay in escrow until mentor marks Completed after
-                  start time.
-                </li>
+                <li>• Overlapping time slots automatically blocked.</li>
+                <li>• Mentor paid only after session start + completion.</li>
                 <li>
                   • Cancel ≥2h before: 100% refund; &lt;2h: 50% rounded down.
                 </li>

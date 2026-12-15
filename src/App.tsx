@@ -58,12 +58,6 @@ export function App() {
             background: 'radial-gradient(circle, var(--orb-2) 0%, transparent 70%)',
           }}
         />
-        <div
-          className="animate-orb-mid absolute -bottom-40 left-1/3 h-[30rem] w-[30rem] rounded-full blur-[95px] opacity-60"
-          style={{
-            background: 'radial-gradient(circle, var(--orb-3) 0%, transparent 70%)',
-          }}
-        />
         <div className="noise-overlay absolute inset-0" />
       </div>
 
@@ -113,7 +107,7 @@ export function App() {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-4 py-5 sm:px-6 lg:px-8">
         <LandingSummaryStrip
           state={state}
           onQuickNavigate={setActiveTab}
