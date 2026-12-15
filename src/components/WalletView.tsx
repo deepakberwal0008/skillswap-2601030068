@@ -1,0 +1,286 @@
+import { useMemo, useState } from 'react'
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CheckCircle2,
+  Coins,
+  Download,
+  Lock,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react'
+import {
+  exportMemberLedgerCsv,
+  getMemberLedger,
+  getWalletReconciliation,
+} from '../domain/skillSwapEngine'
+import { LedgerEntryType, SkillSwapState } from '../domain/types'
+import { formatShortTimestamp } from '../utils/formatters'
+
+interface WalletViewProps {
+  state: SkillSwapState
+}
+
+export function WalletView({ state }: WalletViewProps) {
+  const [typeFilter, setTypeFilter] = useState<LedgerEntryType | 'all'>('all')
+
+  const activeMember =
+    state.members.find((m) => m.id === state.activeMemberId) ?? state.members[0]
+  const recon = getWalletReconciliation(state, activeMember.id)
+  const allEntries = useMemo(
+    () => getMemberLedger(state, activeMember.id),
+    [state, activeMember.id]
+  )
+
+  // Compute running balance chronologically (oldest -> newest) so each ledger row shows exact post-tx balance
+  const entriesWithRunningBalance = useMemo(() => {
+    const chronological = allEntries.slice().reverse()
+    let running = recon.startingCredits
+    const withBalance = chronological.map((entry) => {
+      running += entry.amount
+      return { ...entry, runningBalance: running }
+    })
+    return withBalance.reverse()
+  }, [allEntries, recon.startingCredits])
+
+  const visibleEntries = useMemo(() => {
+    if (typeFilter === 'all') return entriesWithRunningBalance
+    return entriesWithRunningBalance.filter((e) => e.type === typeFilter)
+  }, [entriesWithRunningBalance, typeFilter])
+
+  const handleExportCsv = () => {
+    const csv = exportMemberLedgerCsv(state, activeMember.id)
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    const slug = activeMember.name.toLowerCase().replace(/\s+/g, '-')
+    link.href = url
+    link.download = `skillswap-ledger-${slug}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Wallet Top Summary Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="surface-card rounded-2xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              Available Balance
+            </span>
+            <Coins className="h-4 w-4 text-[var(--accent-primary)]" />
+          </div>
+          <div className="font-mono-num mt-2 text-3xl font-bold text-[var(--text-primary)]">
+            {recon.balance} <span className="text-sm font-medium">credits</span>
+          </div>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Base {recon.startingCredits} + Ledger ({recon.ledgerSum >= 0 ? `+${recon.ledgerSum}` : recon.ledgerSum})
+          </p>
+        </div>
+
+        <div className="surface-card rounded-2xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              Locked in Escrow
+            </span>
+            <Lock className="h-4 w-4 text-[var(--amber-warn)]" />
+          </div>
+          <div className="font-mono-num mt-2 text-3xl font-bold text-[var(--amber-warn)]">
+            {recon.escrowHeld} <span className="text-sm font-medium">credits</span>
+          </div>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Held on active Booked sessions until completion
+          </p>
+        </div>
+
+        <div className="surface-card rounded-2xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              Earned Teaching
+            </span>
+            <ArrowDownLeft className="h-4 w-4 text-[var(--emerald-ok)]" />
+          </div>
+          <div className="font-mono-num mt-2 text-3xl font-bold text-[var(--emerald-ok)]">
+            +{recon.totalEarned} <span className="text-sm font-medium">credits</span>
+          </div>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Credited only after mentor completes session
+          </p>
+        </div>
+
+        <div className="surface-card rounded-2xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              Spent / Refunded
+            </span>
+            <RefreshCw className="h-4 w-4 text-[var(--text-secondary)]" />
+          </div>
+          <div className="font-mono-num mt-2 text-2xl font-bold text-[var(--text-primary)]">
+            -{recon.totalSpent}{' '}
+            <span className="text-base text-[var(--emerald-ok)]">
+              (+{recon.totalRefunded} back)
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Every booking &amp; cancellation is audited
+          </p>
+        </div>
+      </div>
+
+      {/* Mathematical Reconciliation Audit Banner */}
+      <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-3.5">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--emerald-soft)] text-[var(--emerald-ok)]">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 text-sm font-bold">
+              <span>Live Ledger Integrity Check</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--emerald-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--emerald-ok)]">
+                <CheckCircle2 className="h-3 w-3" />
+                {recon.isReconciled ? '100% Reconciled' : 'Error'}
+              </span>
+            </div>
+            <p className="font-mono-num text-xs text-[var(--text-secondary)]">
+              {recon.startingCredits} (starting) + ({recon.ledgerSum >= 0 ? `+${recon.ledgerSum}` : recon.ledgerSum} ledger sum) = {recon.balance} credits
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--text-primary)] transition hover:bg-[var(--bg-muted)] cursor-pointer"
+        >
+          <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+          Export Ledger CSV
+        </button>
+      </div>
+
+      {/* Ledger Table */}
+      <div className="surface-card overflow-hidden rounded-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
+          <div>
+            <h2 className="font-editorial text-xl font-semibold">
+              Transaction Ledger — {activeMember.name}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Every credit movement is recorded immutably with booking references.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(['all', 'booking', 'refund', 'earning'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTypeFilter(t)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition cursor-pointer ${
+                  typeFilter === t
+                    ? 'text-white'
+                    : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+                style={
+                  typeFilter === t
+                    ? { backgroundColor: 'var(--accent-primary)' }
+                    : undefined
+                }
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {visibleEntries.length === 0 ? (
+          <div className="p-10 text-center">
+            <p className="font-editorial text-lg font-semibold">
+              No ledger entries yet
+            </p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              {allEntries.length === 0
+                ? `${activeMember.name} starts with ${recon.startingCredits} credits. Book a session or complete teaching a session to record transactions.`
+                : 'No transactions match this filter type.'}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                <tr>
+                  <th className="px-5 py-3">Date &amp; Time</th>
+                  <th className="px-5 py-3">Type</th>
+                  <th className="px-5 py-3">Session / Reference</th>
+                  <th className="px-5 py-3">Notes</th>
+                  <th className="px-5 py-3 text-right">Amount</th>
+                  <th className="px-5 py-3 text-right">Balance</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {visibleEntries.map((entry) => {
+                  const isPositive = entry.amount >= 0
+                  return (
+                    <tr
+                      key={entry.id}
+                      className="transition hover:bg-[var(--bg-muted)]/40"
+                    >
+                      <td className="whitespace-nowrap px-5 py-3.5 text-xs text-[var(--text-secondary)]">
+                        <span className="font-mono-num">
+                          {formatShortTimestamp(entry.timestamp)}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+                            entry.type === 'earning'
+                              ? 'bg-[var(--emerald-soft)] text-[var(--emerald-ok)]'
+                              : entry.type === 'refund'
+                                ? 'bg-[var(--amber-soft)] text-[var(--amber-warn)]'
+                                : 'bg-[var(--crimson-soft)] text-[var(--crimson-err)]'
+                          }`}
+                        >
+                          {isPositive ? (
+                            <ArrowDownLeft className="h-3 w-3" />
+                          ) : (
+                            <ArrowUpRight className="h-3 w-3" />
+                          )}
+                          {entry.type}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="font-semibold text-[var(--text-primary)]">
+                          {entry.offerTitle}
+                        </div>
+                        <div className="font-mono-num text-xs text-[var(--text-secondary)]">
+                          {entry.bookingId} · with {entry.counterpartyName}
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-[var(--text-secondary)]">
+                        {entry.note}
+                      </td>
+                      <td
+                        className={`font-mono-num whitespace-nowrap px-5 py-3.5 text-right text-sm font-bold ${
+                          isPositive
+                            ? 'text-[var(--emerald-ok)]'
+                            : 'text-[var(--crimson-err)]'
+                        }`}
+                      >
+                        {isPositive ? `+${entry.amount}` : entry.amount}
+                      </td>
+                      <td className="font-mono-num whitespace-nowrap px-5 py-3.5 text-right text-sm font-semibold text-[var(--text-primary)]">
+                        {entry.runningBalance} cr
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
