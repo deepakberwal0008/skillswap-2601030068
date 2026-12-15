@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #faf7f2;
+  --bg-surface: #ffffff;
+  --bg-muted: #f3ede3;
+  --border-subtle: #e5ddd0;
+  --border-strong: #cfc3b1;
+  --text-primary: #14221d;
+  --text-secondary: #4e5d56;
+  --accent-primary: #c84b2b;
+  --accent-primary-hover: #af3c1f;
+  --accent-soft: #fbeae4;
+  --emerald-ok: #157a52;
+  --emerald-soft: #e6f5ee;
+  --amber-warn: #b46511;
+  --amber-soft: #fdf2e2;
+  --crimson-err: #b8293d;
+  --crimson-soft: #fdebed;
+}
+
+.dark {
+  --bg-canvas: #0c1210;
+  --bg-surface: #141d1a;
+  --bg-muted: #1b2723;
+  --border-subtle: #25332e;
+  --border-strong: #374a43;
+  --text-primary: #f3efe7;
+  --text-secondary: #9fb0a9;
+  --accent-primary: #e06241;
+  --accent-primary-hover: #ea7556;
+  --accent-soft: rgba(224, 98, 65, 0.16);
+  --emerald-ok: #34c48b;
+  --emerald-soft: rgba(52, 196, 139, 0.15);
+  --amber-warn: #f0a444;
+  --amber-soft: rgba(240, 164, 68, 0.15);
+  --crimson-err: #f16375;
+  --crimson-soft: rgba(241, 99, 117, 0.16);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-editorial {
+  font-family: 'Newsreader', Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-muted {
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+}
